@@ -57,6 +57,16 @@
   .bad { color:#b91c1c; font-weight:700; } .good { color:#047857; font-weight:700; } .warn { color:#b45309; font-weight:700; }
   ul.l { margin:6px 0 0; padding-left:20px; font-size:13.5px; line-height:1.65; }
   .bigscore { font-size:56px; font-weight:800; line-height:1; color:#1e40af; }
+  .photopanel { position:fixed; right:16px; bottom:16px; width:310px; max-height:88vh; overflow:auto; background:#fff;
+                border:1px solid #9fb8e6; border-radius:14px; box-shadow:0 18px 40px -14px rgba(15,36,64,.55); padding:10px 12px 12px; z-index:60; }
+  .photopanel img { width:100%; max-height:300px; object-fit:contain; background:#fff; border-radius:10px; border:1px solid #e1e9f5; display:block; }
+  .photopanel .ph-title { font-weight:800; font-size:14px; color:#12305c; padding-right:30px; margin-bottom:6px; }
+  .photopanel .ph-cap { font-size:12.5px; line-height:1.6; color:#2b4a7a; margin-top:7px; }
+  .photopanel .ph-x { position:absolute; top:6px; right:8px; border:0; background:#eef4ff; border-radius:50%; width:26px; height:26px; font-size:18px; line-height:1; cursor:pointer; color:#1e3a8a; }
+  .photopanel .ph-tabs { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .photopanel .ph-tabs button { font-family:inherit; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid #9fb8e6; background:#fff; color:#1e3a8a; cursor:pointer; }
+  .photopanel .ph-tabs button.on { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+  @media (max-width:820px) { .photopanel { left:8px; right:8px; bottom:8px; width:auto; } .photopanel img { max-height:34vh; } }
   @media print {
     html, body { background:#fff !important; }
     .noprint { display:none !important; }
@@ -354,6 +364,27 @@ function wireGeom(A, B) {
 const starsOf = (s) => (s >= 95 ? 3 : s >= 80 ? 2 : s >= 50 ? 1 : 0);
 const levelText = (s) => (s >= 95 ? 'ยอดเยี่ยม' : s >= 80 ? 'ดี' : s >= 50 ? 'พอใช้ ควรทบทวน' : 'ต้องฝึกเพิ่ม');
 
+/* ------------------------------ รูปอุปกรณ์จริง (ชี้ที่อุปกรณ์ในผังเพื่อดู) ------------------------------ */
+const PH = {
+  rt03: { src: 'img/rt03.jpg', cap: 'ECONO RT-03 (Prevalence) เทอร์โมรูมชนิดมีสาย — แผงขั้วด้านซ้ายของรูปเรียงจากบน: LINE (มีฟิวส์), COMP, LOW, MEDIUM, HIGH, SWING และมีผังการต่อพิมพ์อยู่บนฝาครอบ ใช้กับคอยล์เย็นไม่เกิน 33,000 BTU' },
+  cb1: { src: 'img/cb-1p.jpg', cap: 'เบรกเกอร์ 2 ขั้ว (ตัวอย่าง 20 A 240 V) — มีป้าย L และ N ที่ขั้วด้านบนและด้านล่าง ตัดทั้งสาย L และ N พร้อมกัน' },
+  cb3: { src: 'img/cb-3p.jpg', cap: 'เบรกเกอร์ 3 ขั้ว (ตัวอย่างแบบ MCCB 50 A) — ขั้วด้านบน 3 ขั้วรับไฟ L1 L2 L3 ขั้วด้านล่าง 3 ขั้วจ่ายไฟออก' },
+  k11: { src: 'img/k1-1p.jpg', cap: 'แมกเนติกคอนแทกเตอร์แอร์ คอยล์ 220 V 50/60 Hz — ขั้วกำลังเป็นน็อตสกรู ส่วนคอยล์มีขั้วเสียบเล็กแยกต่างหาก (รูปตัวอย่างเป็นรุ่น 1 โพล 40 A ส่วนในใบงานใช้ 2 หน้าสัมผัส คือ 1–2 และ 3–4)' },
+  k13: { src: 'img/k1-3p.jpg', cap: 'แมกเนติก 3 โพล — ขั้ว L1 L2 L3 ด้านบน และ T1 T2 T3 ด้านล่าง ตรงกับเลข 1/3/5 และ 2/4/6 ในใบงาน ป้ายระบุคอยล์ 208/240 V' },
+  cm1: { src: 'img/cm-1p.jpg', cap: 'คอมเพรสเซอร์แอร์ 1 เฟส (แบบโรตารี) — ขั้วต่อ C, R, S อยู่ที่ปลั๊กด้านบนตัวเครื่อง แยกขั้วด้วยการวัดความต้านทาน: C–R ต่ำสุด, C–S มากกว่า C–R', tab: 'คอมเพรสเซอร์' },
+  olp: { src: 'img/olp-1p.jpg', cap: 'OLP ตัวป้องกันคอมเพรสเซอร์ 1 เฟส — ถ้าเครื่องใช้ OLP ภายนอก ให้ต่ออนุกรมระหว่าง K1 2/T1 กับขั้ว C ของคอมเพรสเซอร์ (ในแบบนี้คอมเพรสเซอร์มี OLP ภายใน)', tab: 'OLP' },
+  cm3: { src: 'img/cm-3p.jpg', cap: 'คอมเพรสเซอร์สโครลล์ 3 เฟส — ขั้ว U, V, W อยู่ในกล่องขั้ว (กล่องดำด้านข้างตัวเครื่อง) วัดขดลวด U–V, V–W, W–U ต้องใกล้เคียงกัน' },
+  cr:  { src: 'img/cr.jpg', cap: 'คาปาซิเตอร์รัน (ตัวอย่าง 40 µF 440 VAC) ทรงกระบอก มีขั้วเสียบ 2 ขั้วด้านบน ใช้กับคอมเพรสเซอร์ 1 เฟส' },
+  cf:  { src: 'img/cf.jpg', cap: 'คาปาซิเตอร์พัดลม (ตัวอย่าง 4 µF 440 VAC) ทรงสี่เหลี่ยม มีขั้วเสียบ 2 ขั้ว ใช้กับมอเตอร์พัดลมแต่ละตัว' },
+  fm1: { src: 'img/fm1.jpg', cap: 'มอเตอร์พัดลมคอยล์เย็น 220 V 3 ความเร็ว — ป้ายบนมอเตอร์ระบุสีสาย ดำ = HI, น้ำเงิน = ME, แดง = LO สายเขียว-เหลืองคือสายดิน (PE) ควรวัดความต้านทานยืนยันกับเครื่องจริงก่อนต่อเสมอ' },
+  pm:  { src: 'img/pm.jpg', cap: 'เฟสโปรเทคชั่น (ตัวอย่าง FRECON Ph3-400) — ขั้ว L1 L2 L3 รับไฟ 3 เฟส ขั้ว CM และ NO เป็นหน้าสัมผัสช่วย (ใบงานเรียก 11 และ 14) ไฟเขียว = ปกติ, ไฟแดงพร้อมเสียงเตือน = ลำดับเฟสผิด' },
+};
+const PHOTOS = {
+  '1p': { RC: [PH.rt03], CB: [PH.cb1], K1: [PH.k11], CM: [PH.cm1, PH.olp], CR: [PH.cr], CF1: [PH.cf], CF2: [PH.cf], FM1: [PH.fm1] },
+  '3p': { RC: [PH.rt03], CB: [PH.cb3], K1: [PH.k13], CM: [PH.cm3], PM: [PH.pm], CF1: [PH.cf], CF2: [PH.cf], FM1: [PH.fm1] },
+};
+const CAN_HOVER = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+
 /* ============================================================ APP */
 const App = () => {
   const [mode, setMode] = useState('1p');
@@ -363,6 +394,12 @@ const App = () => {
   const [showMissing, setShowMissing] = useState(true);
   const [hist, setHist] = useState({ '1p': [], '3p': [] });
   const summaryRef = useRef(null);
+  const [photoHover, setPhotoHover] = useState(null);
+  const [photoPin, setPhotoPin] = useState(null);
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const photoT = useRef(null);
+  const showPhoto = (id) => { clearTimeout(photoT.current); setPhotoHover(id); };
+  const hidePhoto = () => { clearTimeout(photoT.current); photoT.current = setTimeout(() => setPhotoHover(null), 250); };
 
   const M = MODES[mode];
   const TERMS = useMemo(() => terminalsOf(mode), [mode]);
@@ -375,7 +412,12 @@ const App = () => {
   const ev = useMemo(() => (locked ? evaluate(mode, wires) : null), [locked, mode, wires]);
 
   useEffect(() => { saveStore(store); }, [store]);
-  useEffect(() => { setSel(null); }, [mode]);
+  useEffect(() => { setSel(null); setPhotoHover(null); setPhotoPin(null); }, [mode]);
+  const photoComp = photoPin || photoHover;
+  useEffect(() => { setPhotoIdx(0); }, [photoComp, mode]);
+  const photoList = photoComp ? (PHOTOS[mode][photoComp] || null) : null;
+  const photoC = photoList ? M.comps.find(c => c.id === photoComp) : null;
+  const photoNow = photoList ? photoList[Math.min(photoIdx, photoList.length - 1)] : null;
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') setSel(null); };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
@@ -467,13 +509,26 @@ const App = () => {
         </div>
         <div className="hscroll">
           <svg viewBox={`0 0 ${M.W} ${M.H}`} style={{ width: '100%', minWidth: 940, display: 'block' }}>
-            {M.comps.map(c => (
-              <g key={c.id}>
-                <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="12" fill={c.fill || '#f6f9fd'} stroke="#1f3556" strokeWidth="2" />
-                <text x={c.x + c.w / 2} y={c.y + (c.ty ?? c.h / 2) - (c.sub ? 2 : -6)} textAnchor="middle" className="ctitle">{c.title}</text>
-                {c.sub && <text x={c.x + c.w / 2} y={c.y + (c.ty ?? c.h / 2) + 16} textAnchor="middle" className="csub">{c.sub}</text>}
-              </g>
-            ))}
+            {M.comps.map(c => {
+              const has = !!PHOTOS[mode][c.id];
+              return (
+                <g key={c.id} style={has ? { cursor: 'zoom-in' } : undefined}
+                   onMouseEnter={has && CAN_HOVER ? () => showPhoto(c.id) : undefined}
+                   onMouseLeave={has && CAN_HOVER ? hidePhoto : undefined}
+                   onClick={has ? () => setPhotoPin(p => (p === c.id ? null : c.id)) : undefined}>
+                  <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="12" fill={c.fill || '#f6f9fd'} stroke={photoPin === c.id ? '#1d4ed8' : '#1f3556'} strokeWidth={photoPin === c.id ? 4 : 2} />
+                  <text x={c.x + c.w / 2} y={c.y + (c.ty ?? c.h / 2) - (c.sub ? 2 : -6)} textAnchor="middle" className="ctitle">{c.title}</text>
+                  {c.sub && <text x={c.x + c.w / 2} y={c.y + (c.ty ?? c.h / 2) + 16} textAnchor="middle" className="csub">{c.sub}</text>}
+                  {has && (
+                    <g>
+                      <circle cx={c.x + c.w - 18} cy={c.y + 18} r="11" fill="#1d4ed8" opacity=".92" />
+                      <text x={c.x + c.w - 18} y={c.y + 23} textAnchor="middle" style={{ fontSize: 12 }}>📷</text>
+                      <title>ชี้ (หรือแตะ) เพื่อดูรูปอุปกรณ์จริง</title>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
 
             {/* สายที่ควรต่อแต่ยังขาด (แสดงหลังส่งงาน) */}
             {ev && showMissing && ev.unsat.map(([a, b], i) => {
@@ -511,7 +566,9 @@ const App = () => {
               const ly = t.side === 'T' ? t.y + 25 : t.side === 'B' ? t.y - 15 : t.y + 4;
               const anchor = t.side === 'L' ? 'start' : t.side === 'R' ? 'end' : 'middle';
               return (
-                <g key={t.id} style={{ cursor: locked ? 'default' : 'pointer' }} onClick={() => clickTerm(t.id)} onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)}>
+                <g key={t.id} style={{ cursor: locked ? 'default' : 'pointer' }} onClick={() => clickTerm(t.id)}
+                   onMouseEnter={() => { setHover(t.id); if (CAN_HOVER && PHOTOS[mode][t.comp.id]) showPhoto(t.comp.id); }}
+                   onMouseLeave={() => { setHover(null); if (CAN_HOVER && PHOTOS[mode][t.comp.id]) hidePhoto(); }}>
                   {ev && unwiredSet.has(t.id) && <circle cx={t.x} cy={t.y} r="17" fill="none" stroke="#f97316" strokeWidth="3" strokeDasharray="4 3" />}
                   <circle cx={t.x} cy={t.y} r="18" fill="transparent" />
                   <circle cx={t.x} cy={t.y} r="9" fill={isSel ? '#ffd54a' : wired ? '#1f3556' : '#fff'} stroke="#1f3556" strokeWidth="2.5" />
@@ -526,7 +583,7 @@ const App = () => {
         <div className="noprint" style={{ margin: '10px 4px 2px', minHeight: 24, fontSize: 14, color: '#1e3a8a' }}>
           {infoT
             ? <span><b>{infoT.comp.id} · ขั้ว {infoT.term.label || 'ต่อสาย'}</b> ({infoT.comp.sub}){TERM_DESC[infoT.id] ? ' — ' + TERM_DESC[infoT.id] : ''}{sel && !locked ? ' · เลือกขั้วปลายทางต่อ' : ''}</span>
-            : <span style={{ color: '#6b84a8' }}>แตะที่ขั้วเพื่อดูชื่อและหน้าที่</span>}
+            : <span style={{ color: '#6b84a8' }}>แตะที่ขั้วเพื่อดูชื่อและหน้าที่ · อุปกรณ์ที่มีไอคอน 📷 ชี้เพื่อดูรูปจริง (คลิกเพื่อค้างรูปไว้ / แตะบนมือถือ)</span>}
         </div>
 
         <div className="noprint" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
@@ -637,6 +694,20 @@ const App = () => {
           </div>
         )}
       </div>
+
+      {photoNow && photoC && (
+        <div className="photopanel noprint" onMouseEnter={CAN_HOVER ? () => showPhoto(photoComp) : undefined} onMouseLeave={CAN_HOVER ? hidePhoto : undefined}>
+          <button className="ph-x" onClick={() => { setPhotoPin(null); setPhotoHover(null); }} aria-label="ปิดรูป">×</button>
+          <div className="ph-title"><i className="fa-solid fa-camera"></i> {photoC.title} · {photoC.sub}</div>
+          <img src={photoNow.src} alt={photoC.title + ' ' + photoC.sub} />
+          <div className="ph-cap">{photoNow.cap}</div>
+          {photoList.length > 1 && (
+            <div className="ph-tabs">
+              {photoList.map((p, i) => <button key={i} className={i === Math.min(photoIdx, photoList.length - 1) ? 'on' : ''} onClick={() => setPhotoIdx(i)}>{p.tab || 'รูป ' + (i + 1)}</button>)}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="row2 noprint" style={{ marginTop: 14 }}>
         <div className="card">
